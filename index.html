@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七年級一元一次方程式 分層即時練習</title>
+<meta name="description" content="純前端、離線可用的一元一次方程式分層練習：自動升降級、錯誤提示、逐步解題、列印學習單與投影模式。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip no-print" href="#main">跳到主要內容</a>
+
+<header class="top no-print">
+  <h1>一元一次方程式 分層練習</h1>
+  <nav class="toolbar" aria-label="功能選單">
+    <button type="button" id="nav-practice" class="tab" aria-pressed="true">練習</button>
+    <button type="button" id="nav-sheet" class="tab" aria-pressed="false">列印學習單</button>
+    <button type="button" id="nav-proj" class="tab">投影模式</button>
+    <span class="fontctl" role="group" aria-label="字體大小">
+      <button type="button" id="font-down" aria-label="縮小字體">A−</button>
+      <button type="button" id="font-up" aria-label="放大字體">A＋</button>
+    </span>
+  </nav>
+</header>
+
+<main id="main" class="no-print">
+  <!-- 練習 -->
+  <section id="view-practice" aria-label="練習區">
+    <div class="panel row">
+      <div class="field">
+        <label for="level">難度</label>
+        <select id="level">
+          <option value="0">A 級：ax + b = c</option>
+          <option value="1">B 級：兩邊都有未知數</option>
+          <option value="2">C 級：括號與分數</option>
+        </select>
+      </div>
+      <div class="field check">
+        <input type="checkbox" id="auto" checked>
+        <label for="auto">自動升降級（連對 3 題升級、連錯 2 題降級）</label>
+      </div>
+    </div>
+
+    <div class="status" aria-label="目前進度">
+      <span class="badge" id="badge">A 級</span>
+      <span id="streak">連對 0/3 ・ 連錯 0/2</span>
+      <span id="stat">本機統計：0 / 0</span>
+    </div>
+
+    <div class="card">
+      <p class="qlabel">請解出 x：</p>
+      <div id="eq" class="eq" role="img" aria-label=""></div>
+
+      <form id="ans-form" autocomplete="off">
+        <label for="ans">你的答案　x =</label>
+        <div class="ansrow">
+          <input id="ans" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例如 3、-2、3/2" aria-describedby="ans-hint">
+          <button type="button" class="ins" data-ins="-" aria-label="輸入負號">−</button>
+          <button type="button" class="ins" data-ins="/" aria-label="輸入分數線">／</button>
+        </div>
+        <p id="ans-hint" class="hint">答案是整數或簡單分數（分數請寫成 3/2，可自動約分）。</p>
+        <div class="btns">
+          <button type="submit" id="btn-check" class="primary">檢查答案</button>
+          <button type="button" id="btn-step">看下一步</button>
+          <button type="button" id="btn-next">下一題</button>
+        </div>
+      </form>
+
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+      <ol id="steps" class="steps" aria-label="逐步解題"></ol>
+    </div>
+  </section>
+
+  <!-- 學習單 -->
+  <section id="view-sheet" aria-label="列印學習單" hidden>
+    <div class="panel row">
+      <div class="field">
+        <label for="sheet-level">學習單難度</label>
+        <select id="sheet-level">
+          <option value="0">A 級（10 題）</option>
+          <option value="1">B 級（10 題）</option>
+          <option value="2">C 級（10 題）</option>
+          <option value="mix">綜合（A3 + B3 + C4）</option>
+        </select>
+      </div>
+      <div class="field check">
+        <input type="checkbox" id="sheet-steps" checked>
+        <label for="sheet-steps">解答頁附解題步驟</label>
+      </div>
+      <div class="btns">
+        <button type="button" id="sheet-gen" class="primary">重新產生 10 題</button>
+        <button type="button" id="sheet-print">列印 / 另存 PDF</button>
+      </div>
+    </div>
+    <p class="hint">列印時只會輸出學習單與解答頁；第 1 頁是題目，第 2 頁是解答。</p>
+  </section>
+
+  <details class="help" id="help" open>
+    <summary>使用說明</summary>
+    <ul>
+      <li><strong>學生：</strong>在「你的答案」輸入 x 的值（整數或分數如 3/2，也可輸入小數），按 Enter 或「檢查答案」。答錯會提示可能出錯的步驟；按「看下一步」可一步一步對照解法。</li>
+      <li><strong>升降級：</strong>每題只計第一次作答。連續答對 3 題自動升一級，連續答錯 2 題自動降一級（可取消勾選，改由老師手動選難度）。</li>
+      <li><strong>老師：</strong>「列印學習單」一鍵產生 10 題與解答頁；「投影模式」只顯示大字題目與倒數計時（快捷鍵：空白鍵開始/暫停、N 下一題、A 顯示答案、Esc 離開）。</li>
+      <li><strong>隱私：</strong>不需登入，進度只存在這台裝置的瀏覽器（localStorage），不會上傳。可隨時按下方「清除本機資料」。</li>
+    </ul>
+  </details>
+</main>
+
+<footer class="foot no-print">
+  <p>本工具不蒐集任何個人資料，也沒有任何網路請求。</p>
+  <button type="button" id="btn-clear">清除本機資料</button>
+</footer>
+
+<!-- 列印用紙張 -->
+<div id="sheet-paper" class="paper" hidden></div>
+
+<!-- 投影模式 -->
+<div id="proj" class="proj" role="dialog" aria-modal="true" aria-label="投影模式" hidden>
+  <div class="proj-top"><span id="proj-badge">A 級</span></div>
+  <div class="proj-main">
+    <div id="proj-eq" class="proj-eq" role="img" aria-label=""></div>
+    <div id="proj-ans" class="proj-ans" aria-live="polite"></div>
+    <div id="proj-timer" class="proj-timer" role="timer" aria-live="off">01:00</div>
+  </div>
+  <div class="proj-bar">
+    <label for="proj-level">難度</label>
+    <select id="proj-level">
+      <option value="0">A 級</option>
+      <option value="1">B 級</option>
+      <option value="2">C 級</option>
+    </select>
+    <label for="proj-secs">時間</label>
+    <select id="proj-secs">
+      <option value="30">30 秒</option>
+      <option value="60" selected>1 分鐘</option>
+      <option value="90">90 秒</option>
+      <option value="120">2 分鐘</option>
+      <option value="180">3 分鐘</option>
+      <option value="300">5 分鐘</option>
+    </select>
+    <button type="button" id="proj-start" class="primary">開始</button>
+    <button type="button" id="proj-reset">重設計時</button>
+    <button type="button" id="proj-next">下一題 (N)</button>
+    <button type="button" id="proj-show">顯示答案 (A)</button>
+    <button type="button" id="proj-fs">全螢幕</button>
+    <button type="button" id="proj-sm" aria-label="縮小題目字體">A−</button>
+    <button type="button" id="proj-lg" aria-label="放大題目字體">A＋</button>
+    <button type="button" id="proj-exit">離開 (Esc)</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
